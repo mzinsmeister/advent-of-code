@@ -7,10 +7,8 @@ fn main() -> std::io::Result<()> {
 fn part1(input: &str) -> String {
     input.split("\n")
         .filter(|l| !l.is_empty())
-        .sorted()
-        .chunk_by(|l| *l)
+        .counts()
         .into_iter()
-        .map(|(s1, a)| (s1, a.count()))
         //.inspect(|e| println!("{:?}", e))
         .sorted_by(|(_, a), (_, b)| b.cmp(&a))
         .take(3)
@@ -22,10 +20,8 @@ fn part1(input: &str) -> String {
 fn part2(input: &str) -> String {
     input.split("\n")
         .filter(|l| !l.is_empty())
-        .sorted()
-        .chunk_by(|l| *l)
+        .counts()
         .into_iter()
-        .map(|(s1, a)| (s1, a.count()))
         //.inspect(|e| println!("{:?}", e))
         .sorted_by(|(_, a), (_, b)| a.cmp(&b))
         .take(3)
