@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+    cat <<'EOF'
+Usage: ./aoc COMMAND DAY [cargo options]
+
+  new   2    Create src/bin/day02.rs and input/day02_demo.txt
+  demo  2    Run day 2 with the example
+  run   2    Run day 2 with your puzzle input
+  test  2    Run the example tests for day 2
+EOF
+}
+
+fail() { echo "$*" >&2; exit 1; }
+
+case ${1:-} in
+    ''|-h|--help) usage; exit 0 ;;
+    new|demo|run|test) command=$1 ;;
+    *) usage >&2; exit 2 ;;
+esac
+[[ ${2:-} =~ ^(0?[1-9]|1[0-9]|2[0-5])$ ]] || fail "Give a day from 1 to 25 (for example, 2 or 02)."
+printf -v day 'day%02d' "$((10#$2))"
+shift 2
+
+cd -- "$(dirname -- "$0")"
+source_file=src/bin/$day.rs
+demo=input/${day}_demo.txt
+input=input/$day.txt
+
+if [[ $command == new ]]; then
+    [[ $# == 0 ]] || fail "Usage: ./aoc new DAY"
+    [[ ! -e $source_file ]] || fail "$source_file already exists."
+    mkdir -p src/bin input
+    touch -- "$demo"
+    # Refuse to overwrite a solution even if another invocation just created it.
+    set -o noclobber
+    sed "s/dayNN/$day/g" templates/day.rs > "$source_file"
+    echo "Created $source_file. Put the example in $demo and your puzzle input in $input."
+    exit 0
+fi
+
+[[ -f $source_file ]] || fail "Missing $source_file. Create it with ./aoc new ${day#day}."
+if [[ $command == test ]]; then
+    exec cargo test --bin "$day" "$@"
+fi
+
+if [[ $command == demo ]]; then input=$demo; fi
+[[ -f $input ]] || fail "Missing $input. Save your input there and rerun."
+exec cargo run --quiet --bin "$day" "$@" < "$input"
