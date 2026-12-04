@@ -7,10 +7,7 @@ fn main() -> std::io::Result<()> {
 const COLORS: [char; 6] = ['r', 'o', 'y', 'g', 'b', 'v'];
 
 
-
-
 fn solve_code(code: &str) -> usize {
-    'lens:
     for i in 1..=code.len() {
         let instructions = code[0..i].chars().collect_vec();
         // check plausibility with incomplete instructions
@@ -38,14 +35,8 @@ fn find_colors(mut instructions: Vec<char>, code: &str) -> bool {
 }
 
 
-fn check_instructions(instructions: &[char], code: &str) -> bool {
-    let mut product = Vec::with_capacity(code.len());
-    while product.len() + instructions.len() <= code.len() {
-        product.extend_from_slice(instructions);
-    }
-    product.extend_from_slice(&instructions[0..(code.len() % instructions.len())]);
-    
-    for (&product_c, code_c) in product.iter().zip(code.chars()) {
+fn check_instructions(instructions: &[char], code: &str) -> bool {  
+    for (&product_c, code_c) in instructions.iter().cycle().zip(code.chars()) {
         if code_c != '?' && product_c != '?' && product_c != code_c {
             return false;
         }

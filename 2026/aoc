@@ -3,12 +3,15 @@ set -euo pipefail
 
 usage() {
     cat <<'EOF'
-Usage: ./aoc COMMAND DAY [cargo options]
+Usage: ./aoc COMMAND DAY [options]
 
-  new   2    Create src/bin/day02.rs and input/day02_demo.txt
-  demo  2    Run day 2 with the example
-  run   2    Run day 2 with your puzzle input
-  test  2    Run the example tests for day 2
+  new   2              Create src/bin/day02.rs and input/day02_demo.txt
+  demo  2              Run day 2 with the example
+  run   2              Run day 2 with your puzzle input
+  run   2 --release    Run day 2 with an optimized build
+  test  2              Run the example tests for day 2
+
+  --time               Show elapsed time for each part of run or demo
 EOF
 }
 
@@ -47,4 +50,15 @@ fi
 
 if [[ $command == demo ]]; then input=$demo; fi
 [[ -f $input ]] || fail "Missing $input. Save your input there and rerun."
-exec cargo run --quiet --bin "$day" "$@" < "$input"
+
+cargo_args=(run --quiet --bin "$day")
+while [[ $# -gt 0 ]]; do
+    case $1 in
+        --time) export AOC_TIME=1 ;;
+        --) break ;;
+        *) cargo_args+=("$1") ;;
+    esac
+    shift
+done
+
+exec cargo "${cargo_args[@]}" "$@" < "$input"
