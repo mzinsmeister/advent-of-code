@@ -1,5 +1,4 @@
-use core::num;
-use std::{collections::{BTreeSet, HashSet}, hash::Hash};
+use std::collections::BTreeSet;
 
 fn main() -> std::io::Result<()> {
     aoc_2026::run(part1, part2)
